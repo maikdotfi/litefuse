@@ -1,0 +1,35 @@
+{{define "title"}}Traces · litefuse{{end}}
+{{define "content"}}
+<h1>Traces</h1>
+
+<form class="filters" hx-get="/" hx-target="#rows" hx-swap="innerHTML" hx-push-url="true">
+  <label>From <input type="datetime-local" name="from" value="{{.Filter.From}}"></label>
+  <label>To <input type="datetime-local" name="to" value="{{.Filter.To}}"></label>
+  <label>Model <input type="text" name="model" value="{{.Filter.Model}}" placeholder="gpt-4o"></label>
+  <label>User <input type="text" name="user" value="{{.Filter.User}}"></label>
+  <label>Session <input type="text" name="session" value="{{.Filter.Session}}"></label>
+  <label>Status
+    <select name="status">
+      <option value="">any</option>
+      <option value="ok"{{if eq .Filter.Status "ok"}} selected{{end}}>ok</option>
+      <option value="error"{{if eq .Filter.Status "error"}} selected{{end}}>error</option>
+    </select>
+  </label>
+  <button type="submit">Filter</button>
+  <a class="btn-reset" href="/">Reset</a>
+</form>
+
+<table class="grid">
+  <thead>
+    <tr>
+      <th>Name</th><th>Trace ID</th><th>User</th><th>Session</th>
+      <th class="num">Obs</th><th class="num">Gens</th>
+      <th class="num">Tokens</th><th class="num">Cost</th>
+      <th class="num">Latency</th><th>Start</th>
+    </tr>
+  </thead>
+  <tbody id="rows">
+    {{template "rows" .}}
+  </tbody>
+</table>
+{{end}}

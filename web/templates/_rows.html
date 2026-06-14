@@ -1,0 +1,31 @@
+{{define "rows"}}
+{{- range .Rows}}
+<tr>
+  <td><a href="/traces/{{.ID}}">{{if .Name}}{{.Name}}{{else}}(unnamed){{end}}</a></td>
+  <td class="mono">{{truncate 12 .ID}}</td>
+  <td>{{.UserID}}</td>
+  <td>{{.SessionID}}</td>
+  <td class="num">{{.ObsCount}}</td>
+  <td class="num">{{.GenCount}}</td>
+  <td class="num">{{comma .TotalTokens}}</td>
+  <td class="num">{{cost .TotalCost}}</td>
+  <td class="num">{{durMs .DurationMs}}</td>
+  <td class="mono">{{ts .StartTime}}</td>
+</tr>
+{{- end}}
+{{- if not .Rows}}
+<tr class="empty"><td colspan="10">No traces match.</td></tr>
+{{- end}}
+{{- if .Next}}
+<tr id="load-more">
+  <td colspan="10">
+    <button type="button"
+            hx-get="/?{{.QS}}&cursor={{.Next}}"
+            hx-target="#load-more"
+            hx-swap="outerHTML">
+      Load more
+    </button>
+  </td>
+</tr>
+{{- end}}
+{{end}}

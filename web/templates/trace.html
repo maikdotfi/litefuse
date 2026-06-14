@@ -1,0 +1,60 @@
+{{define "title"}}{{if .Trace.Name}}{{.Trace.Name}}{{else}}Trace{{end}} · litefuse{{end}}
+
+{{define "content"}}
+<p class="back"><a href="/">← Traces</a></p>
+
+<h1>{{if .Trace.Name}}{{.Trace.Name}}{{else}}(unnamed trace){{end}}</h1>
+<p class="mono subtle">{{.Trace.ID}}</p>
+
+<div class="rollups">
+  <div class="stat"><span class="k">User</span><span class="v">{{if .Trace.UserID}}{{.Trace.UserID}}{{else}}—{{end}}</span></div>
+  <div class="stat"><span class="k">Session</span><span class="v">{{if .Trace.SessionID}}{{.Trace.SessionID}}{{else}}—{{end}}</span></div>
+  <div class="stat"><span class="k">Observations</span><span class="v">{{.Rollup.Observations}}</span></div>
+  <div class="stat"><span class="k">Generations</span><span class="v">{{.Rollup.Generations}}</span></div>
+  <div class="stat"><span class="k">Tokens (in/out)</span><span class="v">{{comma .Rollup.InputTokens}} / {{comma .Rollup.OutputTokens}}</span></div>
+  <div class="stat"><span class="k">Total tokens</span><span class="v">{{comma .Rollup.TotalTokens}}</span></div>
+  <div class="stat"><span class="k">Cost</span><span class="v">{{cost .Rollup.Cost}}</span></div>
+  <div class="stat"><span class="k">Latency</span><span class="v">{{durMs .Trace.DurationMs}}</span></div>
+</div>
+
+{{with tags .Trace.Tags}}
+<div class="tags">{{range .}}<span class="tag">{{.}}</span>{{end}}</div>
+{{end}}
+
+<h2>Observations</h2>
+<div class="tree">
+  {{range .Roots}}{{template "obsnode" .}}{{end}}
+  {{if not .Roots}}<p class="subtle">No observations.</p>{{end}}
+</div>
+{{end}}
+
+{{define "obsnode"}}
+<details class="obs obs-{{.Type}}" open>
+  <summary>
+    <span class="badge badge-{{.Type}}">{{.Type}}</span>
+    <span class="obs-name">{{if .Name}}{{.Name}}{{else}}(unnamed){{end}}</span>
+    {{if .Model.Valid}}<span class="obs-model mono">{{.Model.String}}</span>{{end}}
+    {{if .Status.Valid}}<span class="status status-{{.Status.String}}">{{.Status.String}}</span>{{end}}
+    <span class="obs-meta">{{durMs .DurationMs}}{{if or .InputTokens.Valid .OutputTokens.Valid}} · {{ni .InputTokens}}↑ {{ni .OutputTokens}}↓{{end}}{{if .Cost.Valid}} · {{cost .Cost.Float64}}{{end}}</span>
+  </summary>
+
+  <div class="obs-body">
+    {{if .StatusMsg.Valid}}<p class="status-msg">{{.StatusMsg.String}}</p>{{end}}
+
+    {{with prettyJSON .ModelParams}}
+    <details class="panel"><summary>Parameters</summary><pre class="mono">{{.}}</pre></details>
+    {{end}}
+    {{with prettyJSON .Input}}
+    <details class="panel" open><summary>Input</summary><pre class="mono">{{.}}</pre></details>
+    {{end}}
+    {{with prettyJSON .Output}}
+    <details class="panel" open><summary>Output</summary><pre class="mono">{{.}}</pre></details>
+    {{end}}
+    {{with prettyJSON .Metadata}}
+    <details class="panel"><summary>Metadata</summary><pre class="mono">{{.}}</pre></details>
+    {{end}}
+
+    {{range .Children}}{{template "obsnode" .}}{{end}}
+  </div>
+</details>
+{{end}}

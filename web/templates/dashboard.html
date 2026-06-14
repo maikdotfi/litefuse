@@ -1,0 +1,66 @@
+{{define "title"}}Dashboard · litefuse{{end}}
+
+{{define "content"}}
+<h1>Dashboard</h1>
+
+<form class="filters" method="get" action="/dashboard">
+  <label>From <input type="datetime-local" name="from" value="{{.From}}"></label>
+  <label>To <input type="datetime-local" name="to" value="{{.To}}"></label>
+  <button type="submit">Apply</button>
+  <a class="btn-reset" href="/dashboard">Last 30 days</a>
+</form>
+
+<div class="rollups">
+  <div class="stat"><span class="k">Traces</span><span class="v">{{comma .Totals.Traces}}</span></div>
+  <div class="stat"><span class="k">Observations</span><span class="v">{{comma .Totals.Observations}}</span></div>
+  <div class="stat"><span class="k">Generations</span><span class="v">{{comma .Totals.Generations}}</span></div>
+  <div class="stat"><span class="k">Input tokens</span><span class="v">{{comma .Totals.InputTokens}}</span></div>
+  <div class="stat"><span class="k">Output tokens</span><span class="v">{{comma .Totals.OutputTokens}}</span></div>
+  <div class="stat"><span class="k">Cost</span><span class="v">{{cost .Totals.Cost}}</span></div>
+  <div class="stat"><span class="k">Latency p50</span><span class="v">{{durMs .P50}}</span></div>
+  <div class="stat"><span class="k">Latency p95</span><span class="v">{{durMs .P95}}</span></div>
+</div>
+
+<h2>Daily usage</h2>
+<div id="chart"></div>
+<script id="chartdata" type="application/json">{{json .ChartData}}</script>
+
+<h2>By model</h2>
+<table class="grid">
+  <thead><tr><th>Model</th><th class="num">Generations</th><th class="num">Input</th><th class="num">Output</th><th class="num">Cost</th><th class="num">Avg latency</th></tr></thead>
+  <tbody>
+    {{range .PerModel}}
+    <tr>
+      <td class="mono">{{.Model}}</td>
+      <td class="num">{{comma .Count}}</td>
+      <td class="num">{{comma .InputTokens}}</td>
+      <td class="num">{{comma .OutputTokens}}</td>
+      <td class="num">{{cost .Cost}}</td>
+      <td class="num">{{durMs .AvgLatencyMs}}</td>
+    </tr>
+    {{end}}
+    {{if not .PerModel}}<tr class="empty"><td colspan="6">No generations in window.</td></tr>{{end}}
+  </tbody>
+</table>
+
+<h2>By day</h2>
+<table class="grid">
+  <thead><tr><th>Day</th><th class="num">Traces</th><th class="num">Generations</th><th class="num">Tokens</th><th class="num">Cost</th></tr></thead>
+  <tbody>
+    {{range .PerDay}}
+    <tr>
+      <td class="mono">{{.Day}}</td>
+      <td class="num">{{comma .Traces}}</td>
+      <td class="num">{{comma .Generations}}</td>
+      <td class="num">{{comma .Tokens}}</td>
+      <td class="num">{{cost .Cost}}</td>
+    </tr>
+    {{end}}
+    {{if not .PerDay}}<tr class="empty"><td colspan="5">No data in window.</td></tr>{{end}}
+  </tbody>
+</table>
+
+<script src="/static/uPlot.iife.min.js"></script>
+<link rel="stylesheet" href="/static/uPlot.min.css">
+<script src="/static/chart.js"></script>
+{{end}}
