@@ -13,6 +13,20 @@ go build -o litefuse .
 
 Then open <http://localhost:4000>.
 
+### Demo data
+
+To explore the UI without wiring up an exporter, start with `--demo`. It seeds
+the database with ~60 synthetic traces (multiple models, users, sessions, tool
+calls, nested observation trees, and a few errors) spread over the last 10 days,
+then serves normally:
+
+```sh
+./litefuse --demo --db demo.db
+```
+
+The seed uses a fixed RNG seed, so re-running `--demo` refreshes the sample
+timestamps in place rather than piling up duplicate rows.
+
 Point your app's OpenTelemetry OTLP/HTTP exporter at `http://localhost:4000/v1/traces`.
 Spans using the OpenLLMetry `gen_ai.*` attribute convention are mapped to
 generations automatically.
@@ -25,6 +39,7 @@ generations automatically.
 | `--addr` | `LITEFUSE_ADDR` | `:4000` | HTTP listen address |
 | `--pricing` | `LITEFUSE_PRICING` | _(none)_ | Optional `model -> {input_per_1k, output_per_1k}` JSON for cost computation |
 | `--retention-days` | `LITEFUSE_RETENTION_DAYS` | `0` | Prune traces older than N days (`0` = keep forever) |
+| `--demo` | _(none)_ | `false` | Seed synthetic sample traces on startup, then serve |
 
 ## Routes
 

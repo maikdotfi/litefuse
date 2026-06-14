@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"litefuse/internal/db"
+	"litefuse/internal/demo"
 	"litefuse/internal/handlers"
 	"litefuse/internal/ingest"
 	"litefuse/internal/models"
@@ -65,6 +66,14 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	if cfg.demo {
+		n, err := demo.Seed(ctx, store, 60, 10)
+		if err != nil {
+			log.Fatalf("demo seed: %v", err)
+		}
+		log.Printf("demo: seeded %d sample traces over the last 10 days", n)
+	}
+
 	if cfg.retentionDays > 0 {
 		go runRetention(ctx, store, cfg.retentionDays)
 	}
@@ -89,6 +98,7 @@ type config struct {
 	addr          string
 	pricingPath   string
 	retentionDays int
+	demo          bool
 }
 
 // loadConfig reads flags, falling back to LITEFUSE_* env vars.
@@ -98,6 +108,7 @@ func loadConfig() config {
 	flag.StringVar(&c.addr, "addr", env("LITEFUSE_ADDR", ":4000"), "HTTP listen address")
 	flag.StringVar(&c.pricingPath, "pricing", env("LITEFUSE_PRICING", ""), "optional pricing.json path")
 	flag.IntVar(&c.retentionDays, "retention-days", envInt("LITEFUSE_RETENTION_DAYS", 0), "prune traces older than N days (0 = keep forever)")
+	flag.BoolVar(&c.demo, "demo", false, "seed the database with synthetic sample traces on startup, then serve")
 	flag.Parse()
 	return c
 }
